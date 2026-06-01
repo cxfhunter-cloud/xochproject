@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Mom's Health Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F0E8;--surface:#FFFCF7;--surface2:#EDE7DC;
+  --border:#D8CFBF;--text:#1A1208;--mid:#5C4F3D;--light:#9A8870;
+  --red:#B02020;--red-d:#FAEAE8;
+  --amber:#9E6500;--amber-d:#FDF0D0;
+  --green:#155A38;--green-d:#DAF0E6;
+  --purple:#4A2070;--purple-d:#EDE0F7;
+  --blue:#1E4A96;--blue-d:#E0EBFF;
+  --teal:#0F6860;--teal-d:#D8F0EE;
+  --r:16px;
+  --shadow:0 3px 16px rgba(20,12,0,.1);
+}
+
+/* BASE — big text, high contrast */
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:17px;line-height:1.6}
+
+/* TOP NAV */
+.topbar{background:var(--text);padding:16px 18px 12px;position:sticky;top:0;z-index:100}
+.topbar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;color:white}
+.logo span{color:#7BB8FF}
+.patient-name{font-size:15px;font-weight:700;color:white}
+.patient-sub{font-size:13px;color:#AAA090;margin-top:1px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:10px 20px;border-radius:24px;font-size:15px;font-weight:600;cursor:pointer;border:2px solid transparent;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.75);font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab:active{transform:scale(0.96)}
+.tab.active{background:white;color:var(--text);border-color:white}
+
+/* PAGES */
+.page{display:none;padding:18px 16px 80px;animation:fadeIn .25s ease}.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE TITLE */
+.page-title{font-family:'DM Serif Display',serif;font-size:28px;color:var(--text);margin-bottom:6px}
+.page-sub{font-size:15px;color:var(--mid);margin-bottom:20px;line-height:1.5}
+
+/* CARDS */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.card-header{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--border);background:var(--surface2)}
+.card-title{font-size:17px;font-weight:700;color:var(--text)}
+.card-body{padding:16px 18px}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:18px 14px;text-align:center;box-shadow:var(--shadow)}
+.stat-val{font-family:'DM Serif Display',serif;font-size:36px;color:var(--blue);line-height:1}
+.stat-label{font-size:12px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
+.stat-sub{font-size:14px;color:var(--mid);margin-top:4px}
+
+/* PRIORITY ITEMS */
+.pri-item{display:flex;align-items:flex-start;gap:14px;padding:14px;border-radius:12px;margin-bottom:10px}
+.pri-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.pri-label{font-size:17px;font-weight:700;margin-bottom:3px}
+.pri-sub{font-size:15px;color:var(--mid);line-height:1.5}
+.pri-badge{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-left:auto;flex-shrink:0;color:white;align-self:flex-start}
+
+/* SECTION HEADING */
+.sec-head{display:flex;align-items:center;gap:12px;margin:24px 0 14px}
+.sec-bar{width:5px;height:26px;border-radius:3px;flex-shrink:0}
+.sec-title{font-size:20px;font-weight:700}
+
+/* CALLOUT */
+.callout{border-radius:14px;padding:16px;margin-bottom:16px;display:flex;gap:12px;border-left:5px solid}
+.callout-icon{font-size:24px;flex-shrink:0;line-height:1}
+.callout-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.callout-body{font-size:15px;color:var(--mid);line-height:1.6}
+
+/* WEEK SCHEDULE */
+.week-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;margin-bottom:20px}
+.week-scroll::-webkit-scrollbar{display:none}
+.day-card{flex-shrink:0;width:110px;border-radius:14px;padding:14px 10px;text-align:center;border:2px solid var(--border);background:var(--surface)}
+.day-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.day-act{font-size:14px;font-weight:700;line-height:1.4;margin-bottom:6px}
+.day-time{font-size:13px;color:var(--light)}
+.day-workout{background:var(--blue-d);border-color:var(--blue)}.day-workout .day-name,.day-workout .day-act{color:var(--blue)}
+.day-zumba{background:var(--purple-d);border-color:var(--purple)}.day-zumba .day-name,.day-zumba .day-act{color:var(--purple)}
+.day-walk{background:var(--teal-d);border-color:var(--teal)}.day-walk .day-name,.day-walk .day-act{color:var(--teal)}
+.day-rest{background:var(--surface2)}.day-rest .day-name{color:var(--light)}
+
+/* EXERCISE CARDS */
+.ex-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.ex-top{display:flex;align-items:center;gap:0;padding:14px 16px 14px 0;border-bottom:1.5px solid var(--border);background:var(--surface2)}
+.ex-icon{width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
+.ex-name{font-size:18px;font-weight:700;flex:1;padding-right:10px}
+.ex-chips{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap;text-align:center}
+.ex-body{padding:16px}
+.ex-step{display:flex;gap:12px;margin-bottom:12px;font-size:16px;color:var(--mid);line-height:1.6}
+.ex-sn{font-size:18px;font-weight:700;color:var(--blue);flex-shrink:0;min-width:22px}
+.ex-mod{font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;margin-top:4px;display:block;line-height:1.5}
+
+/* MEAL ROWS */
+.meal-row{padding:14px 0;border-bottom:1.5px solid var(--border)}
+.meal-row:last-child{border-bottom:none}
+.meal-time-badge{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:var(--blue-d);padding:3px 10px;border-radius:20px;margin-bottom:6px}
+.meal-name{font-size:17px;font-weight:700;margin-bottom:4px}
+.meal-detail{font-size:15px;color:var(--mid);line-height:1.5}
+.meal-p{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--green);background:var(--green-d);padding:3px 10px;border-radius:20px}
+
+/* SWAP CARDS */
+.swap-card{margin-bottom:12px;border-radius:12px;overflow:hidden;border:1.5px solid var(--border)}
+.swap-bad{background:var(--red-d);padding:12px 14px;font-size:16px;font-weight:600;color:var(--red)}
+.swap-arrow{background:var(--surface2);padding:6px 14px;font-size:18px;color:var(--green);text-align:center;font-weight:700}
+.swap-good{background:var(--green-d);padding:12px 14px;font-size:16px;font-weight:600;color:var(--green)}
+
+/* BREAKFAST OPTIONS */
+.bfast-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1.5px solid var(--border)}
+.bfast-item:last-child{border-bottom:none}
+.bfast-name{font-size:16px;font-weight:600;flex:1;padding-right:10px}
+.bfast-p{font-size:13px;font-weight:700;color:var(--green);background:var(--green-d);padding:4px 10px;border-radius:20px;flex-shrink:0}
+
+/* WELLNESS ITEMS */
+.w-item{display:flex;gap:14px;padding:14px 0;border-bottom:1.5px solid var(--border)}
+.w-item:last-child{border-bottom:none}
+.w-icon{font-size:28px;flex-shrink:0}
+.w-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.w-body{font-size:15px;color:var(--mid);line-height:1.6}
+
+/* SYMPTOM GRID */
+.symp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.symp-item{border-radius:12px;padding:12px}
+.symp-icon{font-size:22px;margin-bottom:6px}
+.symp-name{font-size:15px;font-weight:700;margin-bottom:3px}
+.symp-detail{font-size:13px;color:var(--mid);line-height:1.4}
+
+/* RESEARCH */
+.research-item{background:var(--surface2);border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:10px}
+.research-text{font-size:15px;color:var(--mid);line-height:1.6}
+.research-text strong{color:var(--text)}
+
+/* ACTION ITEMS */
+.action-item{display:flex;gap:14px;align-items:flex-start;padding:14px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.action-num{width:32px;height:32px;border-radius:50%;color:white;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.action-title{font-size:16px;font-weight:700;margin-bottom:3px}
+.action-sub{font-size:14px;color:var(--mid);line-height:1.5}
+
+/* BODY MAP */
+.body-map-wrap{position:relative;width:160px;margin:0 auto}
+.body-map-wrap svg{width:100%;height:auto}
+.hotspot{position:absolute;width:26px;height:26px;border-radius:50%;border:3px solid white;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;transform:translate(-50%,-50%);animation:pulse 2.5s ease-in-out infinite;z-index:5}
+@keyframes pulse{0%,100%{box-shadow:0 3px 10px rgba(0,0,0,.25),0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 3px 10px rgba(0,0,0,.25),0 0 0 7px rgba(255,255,255,0)}}
+.hs-r{background:var(--red)}.hs-a{background:var(--amber)}.hs-g{background:var(--green)}.hs-p{background:var(--purple)}.hs-b{background:var(--blue)}
+.body-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.leg-i{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--mid)}
+.leg-d{width:10px;height:10px;border-radius:50%}
+
+/* GOAL BOX */
+.goal-quote{font-family:'DM Serif Display',serif;font-size:26px;line-height:1.3;color:var(--text);margin-bottom:8px}
+.goal-sub{font-size:15px;color:var(--mid);font-style:italic;margin-bottom:16px}
+.pill-wrap{display:flex;flex-wrap:wrap;gap:8px}
+
+/* 30-day expect */
+.expect-item{display:flex;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--border)}
+.expect-item:last-child{border-bottom:none}
+.expect-check{font-size:20px;flex-shrink:0}
+.expect-title{font-size:16px;font-weight:700;margin-bottom:3px}
+.expect-sub{font-size:14px;color:var(--mid);line-height:1.5}
+
+/* DINNER GRID */
+.dinner-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dinner-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.dinner-icon{font-size:26px;margin-bottom:6px}
+.dinner-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.dinner-detail{font-size:13px;color:var(--mid);line-height:1.4}
+
+/* SUPP CARDS */
+.supp-card{background:var(--purple-d);border:1.5px solid var(--purple);border-radius:14px;padding:16px;margin-bottom:12px}
+.supp-name{font-size:18px;font-weight:700;color:var(--purple);margin-bottom:6px}
+.supp-dose{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:8px}
+.supp-why{font-size:15px;color:var(--mid);line-height:1.6}
+
+/* BIG SCALE NUMBER */
+.big-scale{font-family:'DM Serif Display',serif;font-size:52px;color:var(--blue);line-height:1;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-top">
+    <div>
+      <div class="patient-name">Mom's Health Plan</div>
+      <div class="patient-sub">Age 49 · 5'2" · 154 lbs · Starting June 1</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('overview',this)">📋 Overview</button>
+    <button class="tab" onclick="showPage('fitness',this)">💪 Fitness</button>
+    <button class="tab" onclick="showPage('nutrition',this)">🥗 Nutrition</button>
+    <button class="tab" onclick="showPage('wellness',this)">🧘 Wellness</button>
+  </div>
+</div>
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<div id="page-overview" class="page active">
+  <div class="page-title">Where You Are Today</div>
+  <div class="page-sub">Your personal health snapshot — built from your own answers</div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">154</div><div class="stat-label">Current Weight</div><div class="stat-sub">Goal: 135 lbs</div></div>
+    <div class="stat-card"><div class="stat-val">1,500</div><div class="stat-label">Daily Calories</div><div class="stat-sub">−300 cal/day</div></div>
+    <div class="stat-card"><div class="stat-val">100g</div><div class="stat-label">Protein/Day</div><div class="stat-sub">Protects muscle</div></div>
+    <div class="stat-card"><div class="stat-val">8k</div><div class="stat-label">Step Goal</div><div class="stat-sub">Starting at ~3k</div></div>
+  </div>
+
+  <!-- Body map -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">🫀 Body Focus Map</span></div>
+    <div class="card-body" style="text-align:center">
+      <div style="font-size:15px;color:var(--mid);margin-bottom:14px">Areas we are working on and watching</div>
+      <div class="body-map-wrap">
+        <svg viewBox="0 0 160 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="80" cy="28" rx="22" ry="26" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <rect x="71" y="52" width="18" height="14" rx="4" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M30 72 Q18 80 16 105 L16 200 Q16 208 24 210 L68 212 L92 212 L136 210 Q144 208 144 200 L144 105 Q142 80 130 72 L80 66 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M16 105 Q8 120 8 150 Q8 175 14 190 Q18 200 24 200 Q30 200 32 190 Q36 175 34 150 Q32 125 30 110 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M144 105 Q152 120 152 150 Q152 175 146 190 Q142 200 136 200 Q130 200 128 190 Q124 175 126 150 Q128 125 130 110 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M14 190 Q10 210 10 230 Q10 245 14 252 Q18 256 22 254 Q26 252 28 245 Q32 232 30 215 Q28 202 24 200 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M146 190 Q150 210 150 230 Q150 245 146 252 Q142 256 138 254 Q134 252 132 245 Q128 232 130 215 Q132 202 136 200 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M24 210 Q20 225 22 240 L138 240 Q140 225 136 210 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M22 238 Q16 255 18 280 Q20 300 26 310 Q32 318 40 316 Q48 314 50 304 Q54 285 52 262 Q50 245 44 238 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M138 238 Q144 255 142 280 Q140 300 134 310 Q128 318 120 316 Q112 314 110 304 Q106 285 108 262 Q110 245 116 238 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <ellipse cx="36" cy="322" rx="18" ry="14" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <ellipse cx="124" cy="322" rx="18" ry="14" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M20 332 Q18 355 20 375 Q22 388 28 392 Q34 396 40 394 Q46 392 48 385 Q52 370 52 352 Q52 338 50 332 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M140 332 Q142 355 140 375 Q138 388 132 392 Q126 396 120 394 Q114 392 112 385 Q108 370 108 352 Q108 338 110 332 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M20 390 Q16 398 18 405 Q22 412 34 413 Q42 414 46 410 Q50 405 48 398 Q46 393 40 392 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <path d="M140 390 Q144 398 142 405 Q138 412 126 413 Q118 414 114 410 Q110 405 112 398 Q114 393 120 392 Z" fill="#EDE7DC" stroke="#C0B5A0" stroke-width="1.5"/>
+          <ellipse cx="80" cy="185" rx="30" ry="22" fill="rgba(176,32,32,.18)" stroke="rgba(176,32,32,.5)" stroke-width="2" stroke-dasharray="5,3"/>
+          <ellipse cx="36" cy="322" rx="20" ry="16" fill="rgba(176,32,32,.18)" stroke="rgba(176,32,32,.5)" stroke-width="2" stroke-dasharray="5,3"/>
+          <ellipse cx="124" cy="322" rx="20" ry="16" fill="rgba(176,32,32,.18)" stroke="rgba(176,32,32,.5)" stroke-width="2" stroke-dasharray="5,3"/>
+          <ellipse cx="80" cy="152" rx="28" ry="25" fill="rgba(158,101,0,.12)" stroke="rgba(158,101,0,.4)" stroke-width="2" stroke-dasharray="5,3"/>
+          <ellipse cx="80" cy="228" rx="34" ry="18" fill="rgba(21,90,56,.12)" stroke="rgba(21,90,56,.4)" stroke-width="2" stroke-dasharray="5,3"/>
+        </svg>
+        <div class="hotspot hs-a" style="left:50%;top:7%">🧠</div>
+        <div class="hotspot hs-p" style="left:30%;top:26%">♥</div>
+        <div class="hotspot hs-a" style="left:50%;top:37%">!</div>
+        <div class="hotspot hs-r" style="left:18%;top:45%">⚠</div>
+        <div class="hotspot hs-g" style="left:50%;top:55%">💪</div>
+        <div class="hotspot hs-r" style="left:24%;top:77%">⚠</div>
+        <div class="hotspot hs-r" style="left:76%;top:77%">⚠</div>
+      </div>
+      <div class="body-legend">
+        <div class="leg-i"><div class="leg-d" style="background:var(--red)"></div>Pain</div>
+        <div class="leg-i"><div class="leg-d" style="background:var(--amber)"></div>Working on</div>
+        <div class="leg-i"><div class="leg-d" style="background:var(--green)"></div>Key focus</div>
+        <div class="leg-i"><div class="leg-d" style="background:var(--purple)"></div>Medical</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Her goal -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">🎯 Her Goal — In Her Own Words</span></div>
+    <div class="card-body">
+      <div class="goal-quote">"Down 10 lbs.<br>Less back pain."</div>
+      <div class="goal-sub">Written on her own assessment — June 2026</div>
+      <div class="pill-wrap">
+        <div class="chip" style="background:var(--blue-d);color:var(--blue)">3 days/week</div>
+        <div class="chip" style="background:var(--green-d);color:var(--green)">No gym needed</div>
+        <div class="chip" style="background:var(--amber-d);color:var(--amber)">30–45 minutes</div>
+        <div class="chip" style="background:var(--teal-d);color:var(--teal)">Walking + Zumba</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Priority areas -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">⚡ Priority Areas</span></div>
+    <div style="padding:14px 16px">
+      <div style="font-size:14px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Needs Attention Right Now</div>
+      <div class="pri-item" style="background:var(--red-d)"><div class="pri-dot" style="background:var(--red)"></div><div style="flex:1"><div class="pri-label">Back &amp; Knee Pain</div><div class="pri-sub">On and off for over a year. We built the whole program around fixing this.</div></div><div class="pri-badge" style="background:var(--red)">HIGH</div></div>
+      <div class="pri-item" style="background:var(--red-d)"><div class="pri-dot" style="background:var(--red)"></div><div style="flex:1"><div class="pri-label">Sleep Being Disrupted</div><div class="pri-sub">Gets 7–8 hours but wakes up exhausted. Hot flashes and pain waking her up every night.</div></div><div class="pri-badge" style="background:var(--red)">HIGH</div></div>
+      <div class="pri-item" style="background:var(--purple-d)"><div class="pri-dot" style="background:var(--purple)"></div><div style="flex:1"><div class="pri-label">Vitamin D — Not Taking It</div><div class="pri-sub">Tested low. Not supplementing. Under $10 and fixes fatigue, joint pain, and mood.</div></div><div class="pri-badge" style="background:var(--purple)">ACT NOW</div></div>
+      <div style="font-size:14px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 10px">Working In Her Favor</div>
+      <div class="pri-item" style="background:var(--green-d)"><div class="pri-dot" style="background:var(--green)"></div><div style="flex:1"><div class="pri-label">Beginner Advantage</div><div class="pri-sub">She has never trained consistently before. The fastest results of anyone come in the first 12 weeks.</div></div><div class="pri-badge" style="background:var(--green)">ASSET</div></div>
+      <div class="pri-item" style="background:var(--green-d)"><div class="pri-dot" style="background:var(--green)"></div><div style="flex:1"><div class="pri-label">Her "Why" Is Clear</div><div class="pri-sub">"Be there for my family for years to come." That is the most powerful motivation there is.</div></div><div class="pri-badge" style="background:var(--green)">ASSET</div></div>
+    </div>
+  </div>
+
+  <!-- 5 actions -->
+  <div class="sec-head"><div class="sec-bar" style="background:var(--purple)"></div><div class="sec-title">5 Things to Start Before June 1</div></div>
+  <div class="action-item"><div class="action-num" style="background:var(--purple)">1</div><div><div class="action-title">Start Vitamin D3 + K2 today</div><div class="action-sub">Under $10 at any pharmacy. Fixes joint pain, fatigue, and mood within weeks.</div></div></div>
+  <div class="action-item"><div class="action-num" style="background:var(--green)">2</div><div><div class="action-title">Eat breakfast tomorrow morning</div><div class="action-sub">Eggs + corn tortilla. Takes 5 minutes. 25g of protein. Changes hunger all day.</div></div></div>
+  <div class="action-item"><div class="action-num" style="background:var(--blue)">3</div><div><div class="action-title">One glass of water before your first coffee</div><div class="action-sub">The simplest habit with the most impact. Fixes brain fog, hunger, and energy.</div></div></div>
+  <div class="action-item"><div class="action-num" style="background:var(--teal)">4</div><div><div class="action-title">10-minute walk after dinner tonight</div><div class="action-sub">Lowers blood sugar, cortisol, and evening snack cravings all at once.</div></div></div>
+  <div class="action-item"><div class="action-num" style="background:var(--red)">5</div><div><div class="action-title">Talk to your doctor about HRT</div><div class="action-sub">She checked 7 of 8 menopause symptoms. This conversation is overdue and could be life-changing.</div></div></div>
+
+  <!-- Research -->
+  <div class="sec-head"><div class="sec-bar" style="background:var(--blue)"></div><div class="sec-title">What the Research Says</div></div>
+  <div class="research-item"><div class="research-text"><strong>ACSM (2024):</strong> Women can build as much muscle as men. Beginners gain up to 25% strength in just 15 weeks of consistent training.</div></div>
+  <div class="research-item"><div class="research-text"><strong>Harvard Health (2025):</strong> Inactivity — not hormones — is the bigger driver of menopausal weight gain. Movement is the most controllable factor.</div></div>
+  <div class="research-item"><div class="research-text"><strong>Nutrients (2024):</strong> Regular exercise cuts the number and intensity of hot flashes significantly. Two problems fixed with one habit.</div></div>
+</div>
+
+<!-- ══════════════ FITNESS ══════════════ -->
+<div id="page-fitness" class="page">
+  <div class="page-title">Fitness Plan</div>
+  <div class="page-sub">3 days a week · No gym · 30–45 minutes · All exercises safe for your back and knees</div>
+
+  <div class="callout" style="background:var(--amber-d);border-color:var(--amber)"><div class="callout-icon">⚠️</div><div><div class="callout-title">Warmup before EVERY workout — 5 minutes</div><div class="callout-body">March in place 2 minutes · Arm circles 10x each way · Hip circles 5x · Side steps 10x. Never skip this — especially important for back and knee pain.</div></div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--blue)"></div><div class="sec-title">Weekly Schedule</div></div>
+  <div class="week-scroll">
+    <div class="day-card day-workout"><div class="day-name">Monday</div><div class="day-act">Workout A Full Body</div><div class="day-time">30–40 min</div></div>
+    <div class="day-card day-walk"><div class="day-name">Tuesday</div><div class="day-act">Walk Outside</div><div class="day-time">15–20 min</div></div>
+    <div class="day-card day-rest"><div class="day-name">Wednesday</div><div class="day-act">Rest + Stretching</div><div class="day-time">10 min</div></div>
+    <div class="day-card day-workout"><div class="day-name">Thursday</div><div class="day-act">Workout B Lower Body</div><div class="day-time">30–40 min</div></div>
+    <div class="day-card day-walk"><div class="day-name">Friday</div><div class="day-act">Walk Outside</div><div class="day-time">20–25 min</div></div>
+    <div class="day-card day-zumba"><div class="day-name">Saturday</div><div class="day-act">Zumba YouTube</div><div class="day-time">30–40 min</div></div>
+    <div class="day-card day-rest"><div class="day-name">Sunday</div><div class="day-act">Full Rest</div><div class="day-time">You earned it</div></div>
+  </div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--blue)"></div><div class="sec-title">Workout A — Full Body</div></div>
+  <div id="workout-a"></div>
+  <div class="sec-head"><div class="sec-bar" style="background:var(--green)"></div><div class="sec-title">Workout B — Lower Body &amp; Core</div></div>
+  <div id="workout-b"></div>
+  <div class="sec-head"><div class="sec-bar" style="background:var(--teal)"></div><div class="sec-title">Daily Stretches</div></div>
+  <div class="callout" style="background:var(--teal-d);border-color:var(--teal)"><div class="callout-icon">🧘</div><div><div class="callout-title">Do this every Wednesday + any stiff morning</div><div class="callout-body">10 minutes. Can be done right out of bed on the floor. These directly target the lower back and knee pain.</div></div></div>
+  <div id="stretches"></div>
+</div>
+
+<!-- ══════════════ NUTRITION ══════════════ -->
+<div id="page-nutrition" class="page">
+  <div class="page-title">Nutrition Plan</div>
+  <div class="page-sub">Not a diet. A way of eating you can keep forever.</div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-val">1,500</div><div class="stat-label">Calories/Day</div><div class="stat-sub">Gentle deficit</div></div>
+    <div class="stat-card"><div class="stat-val">100g</div><div class="stat-label">Protein/Day</div><div class="stat-sub">Every meal</div></div>
+    <div class="stat-card"><div class="stat-val">6–8</div><div class="stat-label">Glasses Water</div><div class="stat-sub">Up from only 2</div></div>
+    <div class="stat-card"><div class="stat-val">&lt;1,500</div><div class="stat-label">Sodium mg</div><div class="stat-sub">For BP meds</div></div>
+  </div>
+
+  <div class="callout" style="background:var(--green-d);border-color:var(--green)"><div class="callout-icon">💡</div><div><div class="callout-title">The 3 changes that matter most</div><div class="callout-body">1. Eat a real breakfast with protein every morning. 2. Swap chips for smarter snacks. 3. Drink more water. Those three things alone — plus the workouts — will get her to her goal.</div></div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--green)"></div><div class="sec-title">Daily Meal Structure</div></div>
+  <div class="card"><div class="card-body">
+    <div class="meal-row"><div class="meal-time-badge">7–8 AM</div><div class="meal-name">Breakfast — protein first 🌟</div><div class="meal-detail">The biggest change. She currently skips breakfast entirely. Adding this one meal fixes hunger for the whole day.</div><div class="meal-p">25–30g protein</div></div>
+    <div class="meal-row"><div class="meal-time-badge">10 AM</div><div class="meal-name">Smart snack (if hungry)</div><div class="meal-detail">Protein-based. If not hungry, skip it completely.</div><div class="meal-p">10–15g protein</div></div>
+    <div class="meal-row"><div class="meal-time-badge">12:30 PM</div><div class="meal-name">Lunch</div><div class="meal-detail">Chicken, fish, beans, or eggs. She eats out a few times a week — see tips below.</div><div class="meal-p">25–30g protein</div></div>
+    <div class="meal-row"><div class="meal-time-badge">3–4 PM</div><div class="meal-name">Optional snack</div><div class="meal-detail">Only if hungry. Replaces the chip-grabbing habit with something intentional.</div><div class="meal-p">5–10g protein</div></div>
+    <div class="meal-row"><div class="meal-time-badge">5:30 PM</div><div class="meal-name">Dinner ✅ Already doing this right</div><div class="meal-detail">Her instinct — protein and veggies — is exactly correct. Biggest meal of the day. Protect this.</div><div class="meal-p">30–35g protein</div></div>
+    <div class="meal-row"><div class="meal-time-badge">After dinner</div><div class="meal-name">No snacking if possible</div><div class="meal-detail">Where most extra calories come from. Chamomile tea or jamaica tea helps with the habit.</div><div class="meal-p">—</div></div>
+  </div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--green)"></div><div class="sec-title">Breakfast Options</div></div>
+  <div style="font-size:15px;color:var(--mid);margin-bottom:12px">Pick one each morning. All under $2. All take 5 minutes max.</div>
+  <div class="card"><div class="card-body">
+    <div class="bfast-item"><div class="bfast-name">2 scrambled eggs + corn tortilla</div><div class="bfast-p">~15g</div></div>
+    <div class="bfast-item"><div class="bfast-name">Greek yogurt (Oikos or Fage) + fruit</div><div class="bfast-p">~17g</div></div>
+    <div class="bfast-item"><div class="bfast-name">Eggs + black or pinto beans</div><div class="bfast-p">~22g</div></div>
+    <div class="bfast-item"><div class="bfast-name">Protein shake + banana</div><div class="bfast-p">~25g</div></div>
+    <div class="bfast-item"><div class="bfast-name">Cottage cheese + salsa</div><div class="bfast-p">~20g</div></div>
+    <div class="bfast-item"><div class="bfast-name">Oatmeal + 2 boiled eggs on the side</div><div class="bfast-p">~18g</div></div>
+  </div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--amber)"></div><div class="sec-title">Snack Swaps</div></div>
+  <div style="font-size:15px;color:var(--mid);margin-bottom:12px">We are not banning chips forever. We are crowding them out with better options.</div>
+  <div class="swap-card"><div class="swap-bad">❌ Bag of chips</div><div class="swap-arrow">↓ Try this instead</div><div class="swap-good">✅ Small handful of chips + 1 boiled egg</div></div>
+  <div class="swap-card"><div class="swap-bad">❌ Cookies or sweets</div><div class="swap-arrow">↓ Try this instead</div><div class="swap-good">✅ Fruit + string cheese</div></div>
+  <div class="swap-card"><div class="swap-bad">❌ Nothing all afternoon → huge dinner</div><div class="swap-arrow">↓ Try this instead</div><div class="swap-good">✅ Apple + peanut butter around 4pm</div></div>
+  <div class="swap-card"><div class="swap-bad">❌ Chips at night after dinner</div><div class="swap-arrow">↓ Try this instead</div><div class="swap-good">✅ Chamomile tea or jamaica (hibiscus) tea</div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--green)"></div><div class="sec-title">Dinner Ideas</div></div>
+  <div style="font-size:15px;color:var(--mid);margin-bottom:12px">All familiar flavors. All cook for the family. All under $75/week budget.</div>
+  <div class="dinner-grid">
+    <div class="dinner-card"><div class="dinner-icon">🍗</div><div class="dinner-name">Chicken thighs + nopales + rice</div><div class="dinner-detail">~35g protein · Very familiar · Cheap</div></div>
+    <div class="dinner-card"><div class="dinner-icon">🌮</div><div class="dinner-name">Ground turkey tacos + black beans</div><div class="dinner-detail">~30g protein · Family favorite</div></div>
+    <div class="dinner-card"><div class="dinner-icon">🐟</div><div class="dinner-name">Baked tilapia + broccoli + rice</div><div class="dinner-detail">~35g protein · 20 minute meal</div></div>
+    <div class="dinner-card"><div class="dinner-icon">🍲</div><div class="dinner-name">Caldo de pollo</div><div class="dinner-detail">Low calorie · Great for joints · Comforting</div></div>
+    <div class="dinner-card"><div class="dinner-icon">🥚</div><div class="dinner-name">Egg + bean burrito</div><div class="dinner-detail">~22g protein · Fast and cheap</div></div>
+    <div class="dinner-card"><div class="dinner-icon">🍤</div><div class="dinner-name">Grilled shrimp + corn + zucchini</div><div class="dinner-detail">High protein · Light · 20 min</div></div>
+  </div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--amber)"></div><div class="sec-title">Eating Out Tips</div></div>
+  <div class="card"><div class="card-body">
+    <div class="w-item"><div class="w-icon">🇲🇽</div><div><div class="w-title">Mexican restaurant</div><div class="w-body">Grilled chicken or steak bowl — not a burrito. Beans and salsa on the side. Allow yourself a small handful of chips from the basket. Not the whole thing.</div></div></div>
+    <div class="w-item"><div class="w-icon">🍔</div><div><div class="w-title">Fast food</div><div class="w-body">Grilled chicken sandwich, no sauce. Side salad. Water instead of soda. This saves about 600 calories compared to a combo meal.</div></div></div>
+    <div class="w-item"><div class="w-icon">🥗</div><div><div class="w-title">Lunch out or work cafeteria</div><div class="w-body">Soup + a protein option. Avoid anything fried. Drink water, not soda or juice.</div></div></div>
+  </div></div>
+</div>
+
+<!-- ══════════════ WELLNESS ══════════════ -->
+<div id="page-wellness" class="page">
+  <div class="page-title">Wellness &amp; Stress</div>
+  <div class="page-sub">Sleep, hormones, and stress affect your results just as much as the workouts and food.</div>
+
+  <div class="callout" style="background:var(--purple-d);border-color:var(--purple)"><div class="callout-icon">🧬</div><div><div class="callout-title">This is not just about mindset</div><div class="callout-body">High cortisol from stress stores belly fat. Bad sleep spikes hunger hormones. Low Vitamin D causes joint pain and fatigue. These are physical issues with physical solutions.</div></div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--purple)"></div><div class="sec-title">Menopause — 7 of 8 Symptoms</div></div>
+  <div class="callout" style="background:var(--purple-d);border-color:var(--purple)"><div class="callout-icon">💊</div><div><div class="callout-title">Talk to your doctor about HRT</div><div class="callout-body">With this many symptoms — hot flashes, brain fog, fatigue, mood swings, weight gain, joint pain, and sleep disruption — the HRT conversation is overdue. It could dramatically improve quality of life and results.</div></div></div>
+  <div class="symp-grid" style="margin-bottom:16px">
+    <div class="symp-item" style="background:var(--red-d)"><div class="symp-icon">🌡️</div><div class="symp-name">Hot flashes &amp; night sweats</div><div class="symp-detail">Waking her up every night. Exercise proven to reduce this.</div></div>
+    <div class="symp-item" style="background:var(--red-d)"><div class="symp-icon">🌪️</div><div class="symp-name">Mood swings</div><div class="symp-detail">Harder to manage than before. Estrogen fluctuation.</div></div>
+    <div class="symp-item" style="background:var(--amber-d)"><div class="symp-icon">🧠</div><div class="symp-name">Brain fog</div><div class="symp-detail">Hard to focus. Vitamin D + water both help.</div></div>
+    <div class="symp-item" style="background:var(--red-d)"><div class="symp-icon">😴</div><div class="symp-name">Low energy &amp; fatigue</div><div class="symp-detail">Not the kind sleep fixes. Hormonal. Vitamin D helps.</div></div>
+    <div class="symp-item" style="background:var(--amber-d)"><div class="symp-icon">🫃</div><div class="symp-name">Belly weight gain</div><div class="symp-detail">Even without eating more. Estrogen redistribution.</div></div>
+    <div class="symp-item" style="background:var(--amber-d)"><div class="symp-icon">🦴</div><div class="symp-name">Joint aches &amp; stiffness</div><div class="symp-detail">Especially mornings. Vitamin D + movement fix this.</div></div>
+  </div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--teal)"></div><div class="sec-title">Sleep — Waking Up Exhausted</div></div>
+  <div class="card"><div class="card-body">
+    <div class="w-item"><div class="w-icon">🔥</div><div><div class="w-title">Hot flashes waking her up</div><div class="w-body">Keep the bedroom as cool as possible. A small fan pointed at the bed helps enormously. Magnesium at bedtime reduces hot flash frequency.</div></div></div>
+    <div class="w-item"><div class="w-icon">💭</div><div><div class="w-title">Stress and racing thoughts</div><div class="w-body">A 10-minute walk after dinner lowers cortisol before bed. Even 5 minutes of slow deep breathing (in 4, hold 4, out 6) turns off the stress response.</div></div></div>
+    <div class="w-item"><div class="w-icon">🍷</div><div><div class="w-title">Alcohol on weekends</div><div class="w-body">Even 1–2 drinks significantly fragments sleep quality. Try not to drink within 3 hours of going to bed.</div></div></div>
+  </div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--purple)"></div><div class="sec-title">Supplements — Start This Week</div></div>
+  <div class="supp-card">
+    <div class="supp-name">💊 Vitamin D3 + K2</div>
+    <div class="supp-dose">2,000–4,000 IU · Take in the morning with food</div>
+    <div class="supp-why">She tested low and is not supplementing. Directly addresses fatigue, joint pain, mood swings, and bone density. This is the single most important change she can make right now. Under $10 at any pharmacy.</div>
+  </div>
+  <div class="supp-card">
+    <div class="supp-name">💊 Magnesium Glycinate</div>
+    <div class="supp-dose">200–400mg · Take before bed</div>
+    <div class="supp-why">Improves sleep quality, reduces hot flashes, eases muscle and joint stiffness overnight, and helps support healthy blood pressure. The best thing she can do for her sleep right now.</div>
+  </div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--amber)"></div><div class="sec-title">Stress &amp; Cortisol</div></div>
+  <div class="callout" style="background:var(--amber-d);border-color:var(--amber)"><div class="callout-icon">📚</div><div><div class="callout-title">Research (Winona Health, 2025)</div><div class="callout-body">During menopause, estrogen decline reduces the body's ability to regulate cortisol. High cortisol stores belly fat, worsens brain fog, disrupts sleep, and amplifies every other symptom. Managing stress is not optional — it is medical.</div></div></div>
+  <div class="card"><div class="card-body">
+    <div class="w-item"><div class="w-icon">🚶</div><div><div class="w-title">Walk after dinner — best free tool</div><div class="w-body">Even 10 minutes after the 5:30pm dinner lowers blood sugar, cortisol, and evening cravings all at once. The single best thing she can add right now.</div></div></div>
+    <div class="w-item"><div class="w-icon">🏃</div><div><div class="w-title">Exercise itself lowers cortisol</div><div class="w-body">Cortisol levels drop within 20 minutes of starting any physical movement. The workouts are doing double duty — body AND stress.</div></div></div>
+    <div class="w-item"><div class="w-icon">🫁</div><div><div class="w-title">Slow deep breathing</div><div class="w-body">4 counts in, hold 4, out 6. This activates the parasympathetic nervous system and physically turns off the stress response. Do it at bedtime or anytime things feel overwhelming.</div></div></div>
+  </div></div>
+
+  <div class="sec-head"><div class="sec-bar" style="background:var(--green)"></div><div class="sec-title">What to Expect in 30 Days</div></div>
+  <div class="card"><div class="card-body">
+    <div class="expect-item"><div class="expect-check">✅</div><div><div class="expect-title">Less stiffness in the mornings</div><div class="expect-sub">The daily stretch routine and Vitamin D3 work on this within 2–3 weeks.</div></div></div>
+    <div class="expect-item"><div class="expect-check">✅</div><div><div class="expect-title">More energy in the afternoons</div><div class="expect-sub">Once breakfast is consistent and water intake goes up, this is one of the first things people notice.</div></div></div>
+    <div class="expect-item"><div class="expect-check">✅</div><div><div class="expect-title">Clothes feeling slightly looser</div><div class="expect-sub">Even 4–5 pounds of fat loss changes how clothes fit on a 5'2" frame.</div></div></div>
+    <div class="expect-item"><div class="expect-check">✅</div><div><div class="expect-title">Feeling proud of herself</div><div class="expect-sub">She wrote this down on her assessment. It will happen.</div></div></div>
+  </div></div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title">Honest Scale Expectations</span></div>
+    <div class="card-body">
+      <div class="big-scale">3–5 lbs</div>
+      <div style="font-size:16px;color:var(--mid);line-height:1.7;margin-bottom:14px">At a 300–400 calorie daily deficit, real fat loss is about half a pound to one pound per week. She will also likely lose a few pounds of water weight in the first week. Do not expect 10 pounds in one month — that only happens with crash dieting and she would gain it all back. Three to five pounds of real fat loss in month one is meaningful and sustainable.</div>
+      <div style="background:var(--green-d);border-radius:12px;padding:14px;font-size:16px;font-weight:600;color:var(--green)">At this pace she reaches her 10 lb goal in 3–4 months without crash dieting or feeling deprived.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXERCISES_A=[
+  {name:'Wall Push-Up',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'10–12 reps',icon:'🙌',color:'#1E4A96',
+   steps:['Stand about 2 feet from a wall. Place both hands flat on the wall at chest height, shoulder-width apart.','Keeping your body straight, bend your elbows and lean your chest toward the wall.','Push back to the start. Breathe OUT as you push away from the wall.'],
+   mod:'🦺 Safer than floor push-ups — no wrist or shoulder strain needed'},
+  {name:'Standing Hip Hinge',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'10–12 reps',icon:'🧍',color:'#1E4A96',
+   steps:['Stand with feet hip-width apart. Soft bend in your knees. Hold the back of a chair lightly for balance.','Push your hips BACK (not down) and let your upper body tip forward. Keep your back flat — not rounded.','Squeeze your glutes and push hips forward to stand back up tall.'],
+   mod:'🦺 This exercise directly builds the muscles that protect the lower back'},
+  {name:'Seated Row with Towel',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'12 reps',icon:'💪',color:'#1E4A96',
+   steps:['Sit tall on the edge of a chair. Loop a hand towel around a door handle at waist height. Hold both ends.','Pull your elbows back squeezing your shoulder blades together. Hold for 1 second.','Slowly extend your arms back out. Keep sitting tall — do not slouch forward.'],
+   mod:'🦺 Fixes the forward posture that builds up from standing at the bank all day'},
+  {name:'Standing Calf Raise',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'15 reps',icon:'🦵',color:'#1E4A96',
+   steps:['Hold the back of a chair with both hands lightly for balance.','Slowly rise up onto your toes as high as you can. Hold for 1 second at the top.','Lower back down slowly — try to take 3 full counts going down.'],
+   mod:'🦺 Improves circulation in the legs and ankle stability'},
+  {name:'Dead Bug',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'8–10 reps each side',icon:'🐛',color:'#1E4A96',
+   steps:['Lie on your back. Bend knees to 90 degrees, feet off the floor, arms pointing straight up at the ceiling.','Breathe OUT and slowly lower your RIGHT arm above your head while extending your LEFT leg straight out.','Keep your lower back pressed FLAT to the floor the entire time. Return and switch sides.'],
+   mod:'🦺 The best core exercise for back pain — no pressure on the spine at all'},
+  {name:'Standing Glute Squeeze',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'15 reps each side',icon:'💪',color:'#1E4A96',
+   steps:['Hold the back of a chair with both hands. Stand tall.','Slowly kick one leg back about 12 inches. Do NOT swing the leg — move it slowly and controlled.','Squeeze your glute (butt cheek) hard at the top. Hold 1 second. Lower slowly and switch.'],
+   mod:'🦺 Strong glutes = less lower back pain. This is one of the most important exercises'},
+];
+const EXERCISES_B=[
+  {name:'Chair Squat',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'10–12 reps',icon:'🪑',color:'#155A38',
+   steps:['Stand directly in front of a sturdy chair. Feet hip-width apart. Toes pointing slightly out.','Slowly push your hips back and bend your knees — lower yourself as if about to sit down.','Touch the chair lightly (or hover just above it), then stand back up by pushing through your heels.'],
+   mod:'🦺 The chair is your safety net. Only go as low as feels pain-free in the knees'},
+  {name:'Glute Bridge',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'12–15 reps',icon:'🌉',color:'#155A38',
+   steps:['Lie on your back. Knees bent. Feet flat on the floor about hip-width apart.','Push your heels into the floor and lift your hips up until your body forms a straight line from knees to shoulders.','Squeeze your glutes HARD at the top. Hold for 2 seconds. Lower hips back down slowly.'],
+   mod:'🦺 The single most important exercise for her lower back pain — never skip this one'},
+  {name:'Side-Lying Leg Raise',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'12–15 reps each side',icon:'↗️',color:'#155A38',
+   steps:['Lie on your side on a mat or carpet. Body in a straight line. Rest your head on your lower arm.','Keeping your top leg straight and foot flexed, slowly lift it up to hip height.','Hold for 1 second at the top. Lower slowly. Do NOT swing the leg. Do all reps then switch sides.'],
+   mod:'🦺 Works inner and outer thighs with zero knee or back stress'},
+  {name:'Bird Dog',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'8 reps each side',icon:'🐦',color:'#155A38',
+   steps:["Start on your hands and knees. Hands under your shoulders. Knees under your hips. Back flat like a table.",'Slowly extend your RIGHT arm forward and your LEFT leg back at the same time.','Hold for 3 seconds. Do not rotate your hips. Return to start and switch to left arm + right leg.'],
+   mod:'🦺 The #1 exercise physical therapists recommend for lower back pain'},
+  {name:'Standing Marching',sets:'Wk1-2: 2 sets\nWk3-4: 3 sets',reps:'30 seconds',icon:'🚶',color:'#155A38',
+   steps:['Hold the back of a chair with both hands for light support.','Lift your right knee up to hip height, lower it, then lift your left knee. Alternate like marching.','Keep your upper body tall and upright — do not hunch over the chair.'],
+   mod:'🦺 Gets the heart rate up gently with zero impact on the joints'},
+];
+const STRETCHES=[
+  {name:'Knee to Chest Stretch',sets:'1 set',reps:'30 seconds each side',icon:'🤸',color:'#0F6860',
+   steps:['Lie flat on your back. Bend both knees with your feet flat on the floor.','Bring one knee gently up toward your chest and hold it with both hands.','Hold for 30 seconds. Breathe slowly and deeply. Feel the lower back release. Switch legs.'],
+   mod:'🧘 Do this every morning if your back is stiff — takes 1 minute and makes a huge difference'},
+  {name:'Cat-Cow Stretch',sets:'1 set',reps:'10 slow reps',icon:'🐱',color:'#0F6860',
+   steps:['Come onto your hands and knees. Hands under your shoulders. Back in a neutral position.','CAT: Breathe out and round your back up toward the ceiling like a scared cat. Tuck your chin.','COW: Breathe in and let your belly drop toward the floor, lifting your head and tailbone gently.'],
+   mod:'🧘 Moves and lubricates every joint in the spine. Best 2-minute back fix there is'},
+  {name:"Child's Pose",sets:'1 set',reps:'45 seconds',icon:'🧘',color:'#0F6860',
+   steps:["From hands and knees, push your hips back toward your heels and lower your forehead toward the floor.",'Stretch your arms forward or rest them by your sides — whichever feels more comfortable.','If your knees hurt, put a folded pillow between your heels and backside.'],
+   mod:'🧘 Decompresses and lengthens the entire lower back. One of the most effective stretches'},
+  {name:'Figure-4 Hip Stretch',sets:'1 set',reps:'30 seconds each side',icon:'🦴',color:'#0F6860',
+   steps:['Lie on your back with knees bent and feet flat on the floor.','Cross your right ankle over your left knee. Flex your right foot.','Gently push your right knee away from you. Feel the stretch deep in the hip. Hold 30 seconds. Switch.'],
+   mod:'🧘 This targets the exact type of hip and lower back pain she described'},
+];
+
+function buildExercises(list, id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = list.map(ex => `
+    <div class="ex-card">
+      <div class="ex-top">
+        <div class="ex-icon">${ex.icon}</div>
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-chips">
+          <div class="chip" style="background:${ex.color}22;color:${ex.color}">${ex.sets.replace('\n','<br>')}</div>
+          <div class="chip" style="background:var(--green-d);color:var(--green)">${ex.reps}</div>
+        </div>
+      </div>
+      <div class="ex-body">
+        ${ex.steps.map((s,i)=>`<div class="ex-step"><span class="ex-sn">${i+1}.</span>${s}</div>`).join('')}
+        <div class="ex-mod" style="background:${ex.color}15;color:${ex.color}">${ex.mod}</div>
+      </div>
+    </div>`).join('');
+}
+
+buildExercises(EXERCISES_A,'workout-a');
+buildExercises(EXERCISES_B,'workout-b');
+buildExercises(STRETCHES,'stretches');
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
